@@ -1,0 +1,11 @@
+{
+  "name": "cordova-plugin-overlay",
+  "version": "1.0.0",
+  "description": "Bulle flottante systeme (superposable a toutes les applications) pour Moi.",
+  "cordova": {
+    "id": "cordova-plugin-overlay",
+    "platforms": ["android"]
+  },
+  "keywords": ["cordova", "overlay", "bubble"],
+  "license": "MIT"
+}

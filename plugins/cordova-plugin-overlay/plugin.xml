@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<plugin xmlns="http://apache.org/cordova/ns/plugins/1.0"
+        id="cordova-plugin-overlay"
+        version="1.0.0">
+    <name>OverlayPlugin</name>
+    <description>Bulle flottante système (superposable à toutes les applications) pour Moi.</description>
+
+    <js-module src="www/overlay.js" name="OverlayPlugin">
+        <clobbers target="OverlayPlugin" />
+    </js-module>
+
+    <platform name="android">
+        <config-file target="AndroidManifest.xml" parent="/manifest">
+            <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+            <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+            <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+            <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+        </config-file>
+
+        <config-file target="AndroidManifest.xml" parent="/manifest/application">
+            <service android:name="com.moi.overlay.OverlayService"
+                     android:exported="false"
+                     android:foregroundServiceType="specialUse">
+                <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                          android:value="bulle_assistant_ia_flottante" />
+            </service>
+        </config-file>
+
+        <source-file src="src/android/OverlayPlugin.java" target-dir="src/com/moi/overlay" />
+        <source-file src="src/android/OverlayService.java" target-dir="src/com/moi/overlay" />
+        <resource-file src="res/drawable/robot_bubble.png" target="res/drawable/robot_bubble.png" />
+
+        <framework src="androidx.core:core:1.12.0" />
+    </platform>
+</plugin>
