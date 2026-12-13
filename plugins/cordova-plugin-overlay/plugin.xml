@@ -30,6 +30,5 @@
         <source-file src="src/android/OverlayService.java" target-dir="src/com/moi/overlay" />
         <resource-file src="res/drawable/robot_bubble.png" target="res/drawable/robot_bubble.png" />
 
-        <framework src="androidx.core:core:1.12.0" />
     </platform>
 </plugin>

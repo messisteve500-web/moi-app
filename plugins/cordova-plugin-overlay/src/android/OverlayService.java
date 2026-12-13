@@ -12,7 +12,6 @@ import android.webkit.WebView;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 
-import androidx.annotation.Nullable;
 
 public class OverlayService extends Service {
 
@@ -160,7 +159,6 @@ public class OverlayService extends Service {
         closeFloatingWindow();
     }
 
-    @Nullable
     @Override
     public IBinder onBind(Intent intent) {
         return null;
