@@ -84,11 +84,11 @@ textarea,input[type=text]{
   border-radius:50%; background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#06071a; font-weight:800;
   font-size:.8rem; display:flex; align-items:center; justify-content:center;}
 
-/* Bulle flottante : 25px */
+/* Bulle flottante : 40px */
 #bubble{
-  position:fixed; width:25px; height:25px; border-radius:50%; right:16px; bottom:calc(20px + env(safe-area-inset-bottom,0px));
+  position:fixed; width:40px; height:40px; border-radius:50%; right:16px; bottom:calc(20px + env(safe-area-inset-bottom,0px));
   background:linear-gradient(135deg,var(--accent),var(--accent2)); box-shadow:0 6px 16px rgba(109,91,255,.55);
-  display:flex; align-items:center; justify-content:center; font-size:.75rem; line-height:1; cursor:pointer; z-index:50;
+  display:flex; align-items:center; justify-content:center; font-size:1.1rem; line-height:1; cursor:pointer; z-index:50;
   border:none; transition:.25s; padding:0;
 }
 #bubble:active{transform:scale(.88);}
@@ -128,6 +128,19 @@ select.sel{width:100%; background:var(--surface2); border:1px solid var(--border
 .theme-row{display:flex; gap:8px; margin:6px 0 4px;}
 .theme-row button{flex:1; padding:8px; border-radius:10px; border:1px solid var(--border); background:var(--surface2); color:var(--text); font-size:.78rem; cursor:pointer;}
 .theme-row button.active{background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#06071a; border-color:transparent; font-weight:700;}
+.contact-row{display:flex; align-items:center; gap:10px; padding:10px 4px; border-bottom:1px solid var(--border); cursor:pointer;}
+.contact-avatar{width:40px;height:40px;border-radius:50%;background:var(--surface2);display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0;}
+.contact-info{flex:1;min-width:0;}
+.contact-name{font-weight:600;font-size:.86rem;}
+.contact-last{font-size:.76rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.contact-meta{display:flex;flex-direction:column;align-items:flex-end;gap:4px;}
+.contact-time{font-size:.65rem;color:var(--muted);}
+.chat-header{display:flex;align-items:center;gap:8px;margin:-14px -14px 10px;padding:10px 14px;border-bottom:1px solid var(--border);}
+.chat-back{background:none;border:none;color:var(--text);font-size:1.1rem;cursor:pointer;padding:0 4px 0 0;}
+.msg-out{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#06071a;margin-left:auto;border-bottom-right-radius:4px;}
+.chat-input-row{display:flex;gap:6px;margin-top:8px;}
+.chat-input-row input{flex:1;background:var(--surface2);border:1px solid var(--border);border-radius:999px;padding:9px 12px;color:var(--text);font-size:.82rem;}
+.chat-send{background:linear-gradient(135deg,var(--accent),var(--accent2));border:none;color:#06071a;border-radius:50%;width:34px;height:34px;flex-shrink:0;cursor:pointer;font-size:.95rem;}
 
 footer{text-align:center; color:var(--muted); font-size:.75rem; padding:16px;}
 .page{display:none;} .page.active{display:block;}
@@ -359,11 +372,83 @@ function playTone(freq){
   }catch(e){}
 }
 
-const MESSAGES=[
-  {from:'Client — Boutique Nord', text:'Bonjour, ma commande est-elle expédiée ?', time:'09:14'},
-  {from:'Client — Support', text:'Merci pour votre réponse rapide !', time:'09:02'},
-  {from:'Client — Devis', text:'Pouvez-vous m\'envoyer un devis pour 10 unités ?', time:'08:47'}
+const CONTACTS=[
+  {id:'c1', name:'Boutique Nord', avatar:'\u{1F6CD}\uFE0F', time:'09:14', messages:[
+    {dir:'in', text:'Bonjour, ma commande est-elle expediée ?', time:'09:10'},
+    {dir:'out', text:"Bonjour ! Oui, elle part aujourd'hui.", time:'09:12'},
+    {dir:'in', text:'Super, merci !', time:'09:14'}
+  ]},
+  {id:'c2', name:'Support client', avatar:'\u{1F9D1}\u200D\u{1F4BB}', time:'09:02', messages:[
+    {dir:'in', text:'Merci pour votre réponse rapide !', time:'09:02'}
+  ]},
+  {id:'c3', name:'Devis Pro', avatar:'\u{1F4E6}', time:'08:47', messages:[
+    {dir:'in', text:"Pouvez-vous m'envoyer un devis pour 10 unités ?", time:'08:47'}
+  ]}
 ];
+
+let waSynced=false;
+try{ waSynced=localStorage.getItem('moi_wa_synced')==='1'; }catch(e){}
+let openContactId=null;
+
+function syncContacts(){
+  const c=document.getElementById('fwContent');
+  c.innerHTML='<div class="fw-q">\u{1F504} Synchronisation avec WhatsApp Business...</div>';
+  setTimeout(()=>{
+    waSynced=true;
+    try{ localStorage.setItem('moi_wa_synced','1'); }catch(e){}
+    renderMessagesTab();
+  }, 900);
+}
+
+function renderMessagesTab(){
+  const c=document.getElementById('fwContent');
+  if(!waSynced){
+    c.innerHTML='<p class="muted" style="font-size:.8rem;margin-top:0;">Connecte ton compte WhatsApp Business (API officielle) pour voir tous tes contacts et messages ici.</p>'+
+      '<button class="btn" id="syncBtn" style="width:100%;">\u{1F517} Synchroniser WhatsApp Business</button>';
+    document.getElementById('syncBtn').onclick=syncContacts;
+    return;
+  }
+  if(openContactId){
+    const contact=CONTACTS.find(x=>x.id===openContactId);
+    c.innerHTML=`
+      <div class="chat-header">
+        <button class="chat-back" id="chatBack">\u2190</button>
+        <span class="contact-avatar" style="width:30px;height:30px;font-size:.9rem;">${contact.avatar}</span>
+        <b style="font-size:.85rem;">${contact.name}</b>
+      </div>
+      <div id="chatThread">${contact.messages.map(m=>`<div class="msg-bubble ${m.dir==='in'?'msg-in':'msg-out'}">${m.text}</div><div class="msg-meta" style="text-align:${m.dir==='in'?'left':'right'};">${m.time}</div>`).join('')}</div>
+      <div class="chat-input-row">
+        <input type="text" id="chatInput" placeholder="Écrire un message...">
+        <button class="chat-send" id="chatSend">\u27A4</button>
+      </div>
+    `;
+    document.getElementById('chatBack').onclick=()=>{ openContactId=null; renderMessagesTab(); };
+    document.getElementById('chatSend').onclick=()=>{
+      const input=document.getElementById('chatInput');
+      const val=input.value.trim();
+      if(!val) return;
+      contact.messages.push({dir:'out', text:val, time:'maintenant'});
+      input.value='';
+      renderMessagesTab();
+    };
+    return;
+  }
+  c.innerHTML='<p class="muted" style="font-size:.76rem;margin-top:0;">Contacts synchronisés depuis WhatsApp Business.</p>'+
+    CONTACTS.map(ct=>{
+      const last=ct.messages[ct.messages.length-1];
+      return `<div class="contact-row" data-contact="${ct.id}">
+        <div class="contact-avatar">${ct.avatar}</div>
+        <div class="contact-info">
+          <div class="contact-name">${ct.name}</div>
+          <div class="contact-last">${last.text}</div>
+        </div>
+        <div class="contact-meta"><div class="contact-time">${ct.time}</div></div>
+      </div>`;
+    }).join('');
+  c.querySelectorAll('[data-contact]').forEach(row=>{
+    row.onclick=()=>{ openContactId=row.dataset.contact; renderMessagesTab(); };
+  });
+}
 
 function renderTab(tab){
   document.querySelectorAll('.fw-tab').forEach(b=>b.classList.toggle('active', b.dataset.tab===tab));
@@ -378,8 +463,7 @@ function renderTab(tab){
        </div>`;
     document.getElementById('fwShuffle').onclick=()=>renderTab('suggestions');
   } else if(tab==='messages'){
-    c.innerHTML='<p class="muted" style="font-size:.78rem;margin-top:0;">Messages reçus via l\'API officielle WhatsApp Business.</p>'+
-      MESSAGES.map(m=>`<div class="msg-bubble msg-in">${m.text}</div><div class="msg-meta">${m.from} · ${m.time}</div>`).join('');
+    renderMessagesTab();
   } else if(tab==='parametres'){
     c.innerHTML=`
       <h2 style="font-size:.92rem;">\u{1F510} Autorisations</h2>
@@ -464,12 +548,24 @@ try{ sysServiceOn=localStorage.getItem('moi_sys_service')==='1'; }catch(e){}
 sysServiceToggle.classList.toggle('on', sysServiceOn);
 sysServiceToggle.onclick=()=>{
   if(!hasNativePlugin()){ refreshSysBadge(); return; }
-  sysServiceOn=!sysServiceOn;
-  try{ localStorage.setItem('moi_sys_service', sysServiceOn?'1':'0'); }catch(e){}
-  sysServiceToggle.classList.toggle('on', sysServiceOn);
-  if(sysServiceOn) window.OverlayPlugin.start(()=>{}, ()=>{ sysServiceOn=false; sysServiceToggle.classList.remove('on'); });
-  else window.OverlayPlugin.stop(()=>{}, ()=>{});
+  if(!sysServiceOn){
+    window.OverlayPlugin.checkPermission(granted=>{
+      if(granted){ turnServiceOn(); }
+      else { window.OverlayPlugin.requestPermission(g=>{ if(g) turnServiceOn(); else refreshSysBadge(); }, ()=>refreshSysBadge()); }
+    }, ()=>{});
+  } else {
+    sysServiceOn=false;
+    try{ localStorage.setItem('moi_sys_service','0'); }catch(e){}
+    sysServiceToggle.classList.remove('on');
+    window.OverlayPlugin.stop(()=>{}, ()=>{});
+  }
 };
+function turnServiceOn(){
+  sysServiceOn=true;
+  try{ localStorage.setItem('moi_sys_service','1'); }catch(e){}
+  sysServiceToggle.classList.add('on');
+  window.OverlayPlugin.start(()=>{}, ()=>{ sysServiceOn=false; sysServiceToggle.classList.remove('on'); });
+}
 </script>
 </body>
 </html>
