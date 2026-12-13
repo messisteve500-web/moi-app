@@ -56,3 +56,4 @@ La compilation repart automatiquement.
 ## Icône
 
 Une icône par défaut (`res/icon.png`) est fournie. Remplace-la par la tienne (512×512 px) pour personnaliser l'app.
+.
