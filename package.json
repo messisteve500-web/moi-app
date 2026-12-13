@@ -2,11 +2,17 @@
   "name": "moi-app",
   "version": "1.0.0",
   "private": true,
+  "dependencies": {
+    "cordova-plugin-overlay": "file:plugins/cordova-plugin-overlay"
+  },
   "devDependencies": {
     "cordova": "^12.0.0",
     "cordova-android": "^12.0.1"
   },
   "cordova": {
-    "platforms": ["android"]
+    "platforms": ["android"],
+    "plugins": {
+      "cordova-plugin-overlay": {}
+    }
   }
 }

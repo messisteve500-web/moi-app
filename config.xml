@@ -10,6 +10,7 @@
     <preference name="Orientation" value="default" />
     <preference name="android-minSdkVersion" value="23" />
     <preference name="android-targetSdkVersion" value="34" />
+    <plugin name="cordova-plugin-overlay" spec="file:plugins/cordova-plugin-overlay" />
     <platform name="android">
         <allow-intent href="market:*" />
         <icon density="ldpi" src="res/icon.png" />
