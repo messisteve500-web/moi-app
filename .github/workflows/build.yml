@@ -39,6 +39,9 @@ jobs:
       - name: Install Cordova
         run: npm install -g cordova
 
+      - name: Add overlay bubble plugin
+        run: cordova plugin add ./plugins/cordova-plugin-overlay
+
       - name: Add Android platform
         run: cordova platform add android
 

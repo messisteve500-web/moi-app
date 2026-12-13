@@ -84,30 +84,50 @@ textarea,input[type=text]{
   border-radius:50%; background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#06071a; font-weight:800;
   font-size:.8rem; display:flex; align-items:center; justify-content:center;}
 
-/* Bulle flottante */
+/* Bulle flottante : 25px */
 #bubble{
-  position:fixed; width:58px; height:58px; border-radius:50%; right:20px; bottom:calc(26px + env(safe-area-inset-bottom,0px));
-  background:linear-gradient(135deg,var(--accent),var(--accent2)); box-shadow:0 8px 24px rgba(109,91,255,.5);
-  display:flex; align-items:center; justify-content:center; font-size:1.5rem; cursor:pointer; z-index:50;
-  border:none; transition:.25s;
+  position:fixed; width:25px; height:25px; border-radius:50%; right:16px; bottom:calc(20px + env(safe-area-inset-bottom,0px));
+  background:linear-gradient(135deg,var(--accent),var(--accent2)); box-shadow:0 6px 16px rgba(109,91,255,.55);
+  display:flex; align-items:center; justify-content:center; font-size:.75rem; line-height:1; cursor:pointer; z-index:50;
+  border:none; transition:.25s; padding:0;
 }
-#bubble:active{transform:scale(.92);}
+#bubble:active{transform:scale(.88);}
 #bubble.hidden{display:none;}
 
 #floatWin{
-  position:fixed; right:16px; bottom:calc(96px + env(safe-area-inset-bottom,0px)); width:min(320px,88vw);
-  background:var(--surface); border:1px solid var(--border); border-radius:20px; box-shadow:var(--shadow);
+  position:fixed; right:14px; bottom:calc(54px + env(safe-area-inset-bottom,0px)); width:min(340px,90vw); height:min(480px,70vh);
+  background:var(--surface); border:1px solid var(--border); border-radius:22px; box-shadow:var(--shadow);
   z-index:49; overflow:hidden; opacity:0; transform:translateY(16px) scale(.96); pointer-events:none; transition:.22s;
+  display:flex; flex-direction:column;
 }
 #floatWin.open{opacity:1; transform:translateY(0) scale(1); pointer-events:auto;}
-.fw-head{display:flex; align-items:center; justify-content:space-between; padding:12px 14px;
+.fw-head{display:flex; align-items:center; justify-content:space-between; padding:12px 14px; flex-shrink:0;
   background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#06071a;}
-.fw-head b{font-size:.9rem;}
+.fw-head-info{display:flex; align-items:center; gap:9px;}
+.fw-avatar{width:30px; height:30px; border-radius:50%; background:rgba(6,7,26,.18); display:flex; align-items:center; justify-content:center; font-size:1rem;}
+.fw-head b{font-size:.88rem; display:block;}
+.fw-sub{font-size:.65rem; opacity:.75;}
 .fw-close{background:none; border:none; color:#06071a; font-size:1.1rem; cursor:pointer;}
-.fw-body{padding:14px;}
-.fw-q{background:var(--surface2); border-radius:12px; padding:10px 12px; margin-bottom:8px; font-size:.84rem; border-left:3px solid var(--accent2);}
+.fw-content{padding:14px; overflow-y:auto; flex:1; min-height:0;}
+.fw-q{background:var(--surface2); border-radius:12px; padding:10px 12px; margin-bottom:8px; font-size:.84rem; border-left:3px solid var(--accent2); cursor:pointer;}
 .fw-actions{display:flex; gap:8px; margin-top:6px;}
 .fw-actions .btn{flex:1; padding:9px; font-size:.82rem;}
+.fw-tabs{display:flex; border-top:1px solid var(--border); flex-shrink:0; background:var(--surface);}
+.fw-tab{flex:1; background:none; border:none; padding:8px 2px 10px; display:flex; flex-direction:column; align-items:center;
+  gap:2px; font-size:1rem; color:var(--muted); cursor:pointer;}
+.fw-tab span{font-size:.62rem; font-weight:600;}
+.fw-tab.active{color:var(--accent2);}
+.msg-bubble{max-width:82%; padding:9px 12px; border-radius:14px; font-size:.82rem; margin-bottom:8px; line-height:1.4;}
+.msg-in{background:var(--surface2); border-bottom-left-radius:4px;}
+.msg-meta{font-size:.65rem; color:var(--muted); margin:2px 0 10px 2px;}
+.icon-row{display:flex; gap:8px; flex-wrap:wrap; margin:8px 0 2px;}
+.icon-choice{width:38px; height:38px; border-radius:50%; border:2px solid transparent; background:var(--surface2);
+  display:flex; align-items:center; justify-content:center; font-size:1.05rem; cursor:pointer;}
+.icon-choice.active{border-color:var(--accent2);}
+select.sel{width:100%; background:var(--surface2); border:1px solid var(--border); border-radius:10px; color:var(--text); padding:9px; font-size:.84rem;}
+.theme-row{display:flex; gap:8px; margin:6px 0 4px;}
+.theme-row button{flex:1; padding:8px; border-radius:10px; border:1px solid var(--border); background:var(--surface2); color:var(--text); font-size:.78rem; cursor:pointer;}
+.theme-row button.active{background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#06071a; border-color:transparent; font-weight:700;}
 
 footer{text-align:center; color:var(--muted); font-size:.75rem; padding:16px;}
 .page{display:none;} .page.active{display:block;}
@@ -182,15 +202,37 @@ footer{text-align:center; color:var(--muted); font-size:.75rem; padding:16px;}
     </div>
   </section>
 
+  <section class="page" id="page-systeme">
+    <div class="card">
+      <h2>🛰️ Autorisation système — bulle superposable</h2>
+      <p class="muted">Pour que la bulle s'affiche <b>par-dessus toutes les autres applications</b> (comme les bulles Messenger), Android demande une autorisation système précise : <b>« Afficher par-dessus les autres applications »</b>. C'est une permission standard et légale, pas une permission cachée.</p>
+      <div class="toggle-row">
+        <div><div class="perm-name">Afficher par-dessus les autres applications <span class="badge ok" id="sysBadge">à vérifier</span></div>
+        <div class="perm-desc">Nécessaire pour la bulle système façon Messenger.</div></div>
+      </div>
+      <button class="btn secondary" id="sysCheck" style="margin-top:8px;">Vérifier l'autorisation</button>
+      <button class="btn" id="sysRequest" style="margin-top:8px;margin-left:8px;">Activer l'autorisation</button>
+      <p class="muted" id="sysNote" style="margin-top:10px;font-size:.8rem;"></p>
+    </div>
+    <div class="card">
+      <h2>🤖 Bulle système</h2>
+      <div class="toggle-row">
+        <div><div class="perm-name">Activer la bulle superposable</div>
+        <div class="perm-desc">Démarre le service qui affiche la bulle robot au-dessus de toutes les apps.</div></div>
+        <div class="switch" id="sysServiceToggle"></div>
+      </div>
+    </div>
+  </section>
+
   <section class="page" id="page-bulle">
     <div class="card">
-      <h2>💬 Bulle flottante IA</h2>
+      <h2>💬 Bulle flottante IA (aperçu dans l'app)</h2>
       <div class="toggle-row">
-        <div><div class="perm-name">Activer la bulle flottante</div>
-        <div class="perm-desc">Affiche un bouton flottant sur toutes les pages.</div></div>
+        <div><div class="perm-name">Activer la bulle flottante (aperçu web)</div>
+        <div class="perm-desc">Affiche un bouton flottant dans cette page uniquement.</div></div>
         <div class="switch" id="bubbleToggle"></div>
       </div>
-      <p class="muted">Clique sur la bulle en bas à droite pour ouvrir ou fermer la fenêtre IA flottante.</p>
+      <p class="muted">Clique sur la bulle en bas à droite pour ouvrir ou fermer la fenêtre IA flottante. Pour une bulle visible par-dessus les autres applications, vois la page « Système ».</p>
     </div>
   </section>
 
@@ -199,12 +241,23 @@ footer{text-align:center; color:var(--muted); font-size:.75rem; padding:16px;}
 
 <button id="bubble">💬</button>
 <div id="floatWin">
-  <div class="fw-head"><b>🧠 Assistant IA</b><button class="fw-close" id="fwClose">✕</button></div>
-  <div class="fw-body" id="fwBody"></div>
+  <div class="fw-head">
+    <div class="fw-head-info"><span class="fw-avatar" id="fwAvatar">🤖</span>
+      <div><b>Assistant IA</b><div class="fw-sub">En ligne</div></div>
+    </div>
+    <button class="fw-close" id="fwClose">✕</button>
+  </div>
+  <div class="fw-content" id="fwContent"></div>
+  <div class="fw-tabs">
+    <button class="fw-tab active" data-tab="accueil">💬<span>Accueil</span></button>
+    <button class="fw-tab" data-tab="suggestions">💡<span>Idées</span></button>
+    <button class="fw-tab" data-tab="messages">📥<span>Messages</span></button>
+    <button class="fw-tab" data-tab="parametres">⚙️<span>Réglages</span></button>
+  </div>
 </div>
 
 <script>
-const pages=[["accueil","Accueil"],["convention","Convention"],["perms","Intégrations"],["ia","IA"],["bulle","Bulle"]];
+const pages=[["accueil","Accueil"],["convention","Convention"],["perms","Intégrations"],["ia","IA"],["systeme","Système"],["bulle","Bulle"]];
 const navEl=document.getElementById('nav');
 pages.forEach(([id,label])=>{
   const b=document.createElement('button');
@@ -279,20 +332,144 @@ bubbleToggle.onclick=()=>{
   applyBubbleState();
 };
 
-function renderFwQuestions(){
-  document.getElementById('fwBody').innerHTML=
-    pick3().map(q=>`<div class="fw-q">${q}</div>`).join('')+
-    `<div class="fw-actions">
-       <button class="btn secondary" id="fwShuffle">🔄 Changer</button>
-       <button class="btn" id="fwSend">Envoyer</button>
-     </div>`;
-  document.getElementById('fwShuffle').onclick=renderFwQuestions;
+function renderFwQuestions(){ renderTab('suggestions'); }
+
+// ---- Réglages persistants (par visiteur) ----
+let settings={theme:'auto', icon:'\u{1F4AC}', soundOn:true, sound:'Cristal'};
+try{ const s=localStorage.getItem('moi_settings'); if(s) settings=Object.assign(settings, JSON.parse(s)); }catch(e){}
+function saveSettings(){ try{ localStorage.setItem('moi_settings', JSON.stringify(settings)); }catch(e){} }
+function applyTheme(){
+  if(settings.theme==='auto') document.documentElement.removeAttribute('data-theme');
+  else document.documentElement.setAttribute('data-theme', settings.theme);
 }
+function applyIcon(){ bubbleBtn.textContent=settings.icon; document.getElementById('fwAvatar').textContent=settings.icon; }
+applyTheme(); applyIcon();
+
+const ICONS=['\u{1F4AC}','\u{1F916}','\u26A1','\u{1F7E3}','\u{1F3AF}','\u{1F30C}'];
+const SOUNDS={Cristal:1046,Grave:220,Pulse:660,Douce:392};
+let audioCtx=null;
+function playTone(freq){
+  try{
+    audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
+    const o=audioCtx.createOscillator(), g=audioCtx.createGain();
+    o.frequency.value=freq; o.type='sine'; g.gain.value=.08;
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(); g.gain.exponentialRampToValueAtTime(.0001, audioCtx.currentTime+.35);
+    o.stop(audioCtx.currentTime+.36);
+  }catch(e){}
+}
+
+const MESSAGES=[
+  {from:'Client — Boutique Nord', text:'Bonjour, ma commande est-elle expédiée ?', time:'09:14'},
+  {from:'Client — Support', text:'Merci pour votre réponse rapide !', time:'09:02'},
+  {from:'Client — Devis', text:'Pouvez-vous m\'envoyer un devis pour 10 unités ?', time:'08:47'}
+];
+
+function renderTab(tab){
+  document.querySelectorAll('.fw-tab').forEach(b=>b.classList.toggle('active', b.dataset.tab===tab));
+  const c=document.getElementById('fwContent');
+  if(tab==='accueil'){
+    c.innerHTML=`<div class="fw-q">\u{1F44B} Bonjour ! Choisis un onglet en bas : des idées de questions, tes messages WhatsApp Business, ou les réglages.</div>`;
+  } else if(tab==='suggestions'){
+    c.innerHTML=pick3().map(q=>`<div class="fw-q">${q}</div>`).join('')+
+      `<div class="fw-actions">
+         <button class="btn secondary" id="fwShuffle">\u{1F504} Changer</button>
+         <button class="btn" id="fwSend">Envoyer</button>
+       </div>`;
+    document.getElementById('fwShuffle').onclick=()=>renderTab('suggestions');
+  } else if(tab==='messages'){
+    c.innerHTML='<p class="muted" style="font-size:.78rem;margin-top:0;">Messages reçus via l\'API officielle WhatsApp Business.</p>'+
+      MESSAGES.map(m=>`<div class="msg-bubble msg-in">${m.text}</div><div class="msg-meta">${m.from} · ${m.time}</div>`).join('');
+  } else if(tab==='parametres'){
+    c.innerHTML=`
+      <h2 style="font-size:.92rem;">\u{1F510} Autorisations</h2>
+      <div class="toggle-row"><div><div class="perm-name">Messages WhatsApp Business <span class="badge ok">officiel</span></div>
+        <div class="perm-desc">Via API Cloud, webhook autorisé.</div></div><div class="switch on" data-perm2><div class="dot"></div></div></div>
+      <div class="toggle-row"><div><div class="perm-name">WhatsApp personnel <span class="badge no">refusé</span></div>
+        <div class="perm-desc">Aucune API officielle n'existe pour cela.</div></div><div class="switch" style="opacity:.4;pointer-events:none;"><div class="dot"></div></div></div>
+      <h2 style="font-size:.92rem;margin-top:14px;">\u{1F3A8} Thème de la fenêtre</h2>
+      <div class="theme-row">
+        <button data-theme-btn="light">Clair</button>
+        <button data-theme-btn="dark">Sombre</button>
+        <button data-theme-btn="auto">Auto</button>
+      </div>
+      <h2 style="font-size:.92rem;margin-top:14px;">\u{1F7E3} Icône de la bulle</h2>
+      <div class="icon-row">${ICONS.map(i=>`<div class="icon-choice${i===settings.icon?' active':''}" data-icon="${i}">${i}</div>`).join('')}</div>
+      <h2 style="font-size:.92rem;margin-top:14px;">\u{1F514} Notifications sonores</h2>
+      <div class="toggle-row"><div><div class="perm-name">Activer le son</div></div><div class="switch${settings.soundOn?' on':''}" id="soundToggle"><div class="dot"></div></div></div>
+      <select class="sel" id="soundSelect">${Object.keys(SOUNDS).map(s=>`<option ${s===settings.sound?'selected':''}>${s}</option>`).join('')}</select>
+      <button class="btn secondary" id="soundTest" style="margin-top:8px;width:100%;">\u25B6 Tester le son</button>
+    `;
+    c.querySelectorAll('[data-theme-btn]').forEach(b=>{
+      b.classList.toggle('active', b.dataset.themeBtn===settings.theme);
+      b.onclick=()=>{ settings.theme=b.dataset.themeBtn; saveSettings(); applyTheme(); renderTab('parametres'); };
+    });
+    c.querySelectorAll('[data-icon]').forEach(el=>{
+      el.onclick=()=>{ settings.icon=el.dataset.icon; saveSettings(); applyIcon(); renderTab('parametres'); };
+    });
+    document.getElementById('soundToggle').onclick=(e)=>{
+      settings.soundOn=!settings.soundOn; saveSettings(); e.currentTarget.classList.toggle('on', settings.soundOn);
+    };
+    document.getElementById('soundSelect').onchange=(e)=>{ settings.sound=e.target.value; saveSettings(); };
+    document.getElementById('soundTest').onclick=()=>playTone(SOUNDS[settings.sound]);
+  }
+}
+document.querySelectorAll('.fw-tab').forEach(b=>b.onclick=()=>renderTab(b.dataset.tab));
+
 bubbleBtn.onclick=()=>{
   floatWin.classList.toggle('open');
-  if(floatWin.classList.contains('open')) renderFwQuestions();
+  if(floatWin.classList.contains('open')) renderTab('accueil');
 };
 document.getElementById('fwClose').onclick=()=>floatWin.classList.remove('open');
+
+// Ouverture automatique quand chargé dans la bulle systeme native (WebView plein ecran de la fenetre flottante)
+if(location.hash.replace('#','')==='bulle-overlay-auto-open'){
+  floatWin.classList.add('open');
+  renderTab('accueil');
+  bubbleBtn.classList.add('hidden');
+}
+
+// ---- Pont avec le plugin natif Android (bulle superposable systeme) ----
+const sysBadge=document.getElementById('sysBadge');
+const sysNote=document.getElementById('sysNote');
+const sysServiceToggle=document.getElementById('sysServiceToggle');
+sysServiceToggle.innerHTML='<div class="dot"></div>';
+
+function hasNativePlugin(){ return !!(window.OverlayPlugin); }
+
+function refreshSysBadge(){
+  if(!hasNativePlugin()){
+    sysBadge.textContent='indisponible ici';
+    sysBadge.className='badge no';
+    sysNote.textContent="Cette autorisation ne peut etre accordee que dans l'application Android compilee (APK), pas dans cet apercu web.";
+    return;
+  }
+  window.OverlayPlugin.checkPermission(granted=>{
+    sysBadge.textContent=granted? 'accordee':'non accordee';
+    sysBadge.className='badge '+(granted?'ok':'no');
+    sysNote.textContent=granted? "La bulle peut s'afficher par-dessus les autres applications.":"Appuie sur \u00ab Activer l'autorisation \u00bb puis active le bouton dans l'ecran Android qui s'ouvre.";
+  }, ()=>{});
+}
+document.addEventListener('deviceready', refreshSysBadge);
+if(!window.cordova) refreshSysBadge();
+
+document.getElementById('sysCheck').onclick=refreshSysBadge;
+document.getElementById('sysRequest').onclick=()=>{
+  if(!hasNativePlugin()){ refreshSysBadge(); return; }
+  window.OverlayPlugin.requestPermission(()=>refreshSysBadge(), ()=>refreshSysBadge());
+};
+
+let sysServiceOn=false;
+try{ sysServiceOn=localStorage.getItem('moi_sys_service')==='1'; }catch(e){}
+sysServiceToggle.classList.toggle('on', sysServiceOn);
+sysServiceToggle.onclick=()=>{
+  if(!hasNativePlugin()){ refreshSysBadge(); return; }
+  sysServiceOn=!sysServiceOn;
+  try{ localStorage.setItem('moi_sys_service', sysServiceOn?'1':'0'); }catch(e){}
+  sysServiceToggle.classList.toggle('on', sysServiceOn);
+  if(sysServiceOn) window.OverlayPlugin.start(()=>{}, ()=>{ sysServiceOn=false; sysServiceToggle.classList.remove('on'); });
+  else window.OverlayPlugin.stop(()=>{}, ()=>{});
+};
 </script>
 </body>
 </html>
