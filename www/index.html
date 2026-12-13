@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Moi</title>
+<meta name="claude:search" content="Application web futuriste nommée Moi avec plusieurs pages : accueil, page de convention à trois questions, page d'autorisations et d'intégration WhatsApp Business officielle, page IA de suggestion de questions, et page de réglage d'une bulle flottante. La bulle flottante ouvre une fenêtre IA flottante avec trois questions et un bouton pour en changer. Thème sombre néon, cartes en verre, navigation par onglets.">
+<style>
+:root{
+  --bg:#f5f6fb; --surface:#ffffff; --surface2:#eef0fa; --text:#12132b; --muted:#5a5d7a;
+  --accent:#6d5bff; --accent2:#00e0c6; --border:rgba(0,0,0,.08); --shadow:0 10px 30px rgba(60,40,160,.12);
+  --danger:#ff5577; color-scheme: light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0a0b16; --surface:#13152a; --surface2:#1b1e3a; --text:#eef0ff; --muted:#9496c2;
+    --accent:#8a7bff; --accent2:#00ffd5; --border:rgba(255,255,255,.08); --shadow:0 10px 30px rgba(0,0,0,.5);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0a0b16; --surface:#13152a; --surface2:#1b1e3a; --text:#eef0ff; --muted:#9496c2;
+  --accent:#8a7bff; --accent2:#00ffd5; --border:rgba(255,255,255,.08); --shadow:0 10px 30px rgba(0,0,0,.5);
+}
+*{box-sizing:border-box;}
+html{scroll-padding-top:env(safe-area-inset-top,0px); height:100%;}
+body{
+  margin:0; height:100%; background:var(--bg); color:var(--text);
+  font-family:'Segoe UI',system-ui,-apple-system,sans-serif;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+  background-image:radial-gradient(circle at 20% 10%, rgba(109,91,255,.15), transparent 40%),
+                    radial-gradient(circle at 80% 90%, rgba(0,224,198,.12), transparent 40%);
+}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg);}
+header{
+  position:sticky; top:env(safe-area-inset-top,0px); z-index:5;
+  display:flex; align-items:center; justify-content:space-between;
+  padding:14px 18px; background:rgba(19,21,42,.0); backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--border);
+}
+header .logo{font-weight:800; letter-spacing:1px; font-size:1.3rem;
+  background:linear-gradient(90deg,var(--accent),var(--accent2)); -webkit-background-clip:text; background-clip:text; color:transparent;}
+nav{display:flex; gap:6px; flex-wrap:wrap;}
+nav button{
+  background:var(--surface2); color:var(--text); border:1px solid var(--border); border-radius:999px;
+  padding:7px 13px; font-size:.78rem; cursor:pointer; transition:.2s;
+}
+nav button.active{background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#06071a; font-weight:700; border-color:transparent;}
+main{max-width:720px; margin:0 auto; padding:22px 18px 100px;}
+.card{
+  background:var(--surface); border:1px solid var(--border); border-radius:18px; padding:20px;
+  box-shadow:var(--shadow); margin-bottom:16px;
+}
+h1{font-size:1.5rem; margin:0 0 6px;}
+h2{font-size:1.1rem; margin:0 0 10px; color:var(--accent2);}
+p.muted{color:var(--muted); font-size:.9rem; line-height:1.5;}
+.q-item{
+  background:var(--surface2); border-radius:14px; padding:14px 16px; margin-bottom:10px;
+  border-left:3px solid var(--accent2); font-size:.95rem;
+}
+.btn{
+  background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#06071a; border:none;
+  border-radius:12px; padding:11px 18px; font-weight:700; cursor:pointer; font-size:.9rem;
+}
+.btn.secondary{background:var(--surface2); color:var(--text); border:1px solid var(--border);}
+.toggle-row{display:flex; align-items:center; justify-content:space-between; padding:12px 0; border-bottom:1px solid var(--border);}
+.toggle-row:last-child{border-bottom:none;}
+.switch{position:relative; width:46px; height:26px; background:var(--surface2); border:1px solid var(--border); border-radius:999px; cursor:pointer; flex-shrink:0;}
+.switch.on{background:linear-gradient(135deg,var(--accent),var(--accent2));}
+.switch .dot{position:absolute; top:2px; left:2px; width:20px; height:20px; border-radius:50%; background:var(--surface); transition:.2s; box-shadow:0 1px 4px rgba(0,0,0,.3);}
+.switch.on .dot{left:22px; background:#06071a;}
+.perm-name{font-weight:600; font-size:.92rem;}
+.perm-desc{font-size:.78rem; color:var(--muted); margin-top:2px;}
+.badge{display:inline-block; font-size:.68rem; padding:2px 8px; border-radius:999px; margin-left:6px; font-weight:700;}
+.badge.ok{background:rgba(0,224,198,.15); color:var(--accent2);}
+.badge.no{background:rgba(255,85,119,.15); color:var(--danger);}
+textarea,input[type=text]{
+  width:100%; background:var(--surface2); border:1px solid var(--border); border-radius:12px; color:var(--text);
+  padding:12px; font-size:.9rem; font-family:inherit; resize:vertical;
+}
+.steps{counter-reset:s;}
+.step{position:relative; padding-left:34px; margin-bottom:16px;}
+.step::before{counter-increment:s; content:counter(s); position:absolute; left:0; top:0; width:24px; height:24px;
+  border-radius:50%; background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#06071a; font-weight:800;
+  font-size:.8rem; display:flex; align-items:center; justify-content:center;}
+
+/* Bulle flottante */
+#bubble{
+  position:fixed; width:58px; height:58px; border-radius:50%; right:20px; bottom:calc(26px + env(safe-area-inset-bottom,0px));
+  background:linear-gradient(135deg,var(--accent),var(--accent2)); box-shadow:0 8px 24px rgba(109,91,255,.5);
+  display:flex; align-items:center; justify-content:center; font-size:1.5rem; cursor:pointer; z-index:50;
+  border:none; transition:.25s;
+}
+#bubble:active{transform:scale(.92);}
+#bubble.hidden{display:none;}
+
+#floatWin{
+  position:fixed; right:16px; bottom:calc(96px + env(safe-area-inset-bottom,0px)); width:min(320px,88vw);
+  background:var(--surface); border:1px solid var(--border); border-radius:20px; box-shadow:var(--shadow);
+  z-index:49; overflow:hidden; opacity:0; transform:translateY(16px) scale(.96); pointer-events:none; transition:.22s;
+}
+#floatWin.open{opacity:1; transform:translateY(0) scale(1); pointer-events:auto;}
+.fw-head{display:flex; align-items:center; justify-content:space-between; padding:12px 14px;
+  background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#06071a;}
+.fw-head b{font-size:.9rem;}
+.fw-close{background:none; border:none; color:#06071a; font-size:1.1rem; cursor:pointer;}
+.fw-body{padding:14px;}
+.fw-q{background:var(--surface2); border-radius:12px; padding:10px 12px; margin-bottom:8px; font-size:.84rem; border-left:3px solid var(--accent2);}
+.fw-actions{display:flex; gap:8px; margin-top:6px;}
+.fw-actions .btn{flex:1; padding:9px; font-size:.82rem;}
+
+footer{text-align:center; color:var(--muted); font-size:.75rem; padding:16px;}
+.page{display:none;} .page.active{display:block;}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">⚡ Moi</div>
+  <nav id="nav"></nav>
+</header>
+
+<main>
+
+  <section class="page" id="page-accueil">
+    <div class="card">
+      <h1>Bienvenue sur Moi</h1>
+      <p class="muted">Ton assistant personnel au design futuriste. Navigue entre les pages ci-dessus : convention, intégrations, IA et bulle flottante.</p>
+    </div>
+  </section>
+
+  <section class="page" id="page-convention">
+    <div class="card">
+      <h2>🤝 Soutenir une convention</h2>
+      <p class="muted">Réponds aux trois questions pour appuyer ta demande.</p>
+      <div class="q-item">1. Quel est l'objectif principal de la convention ?</div>
+      <textarea rows="2" placeholder="Ta réponse..."></textarea><br><br>
+      <div class="q-item">2. Qui sont les parties concernées ?</div>
+      <textarea rows="2" placeholder="Ta réponse..."></textarea><br><br>
+      <div class="q-item">3. Quel engagement proposes-tu ?</div>
+      <textarea rows="2" placeholder="Ta réponse..."></textarea><br><br>
+      <button class="btn">Envoyer mon soutien</button>
+    </div>
+  </section>
+
+  <section class="page" id="page-perms">
+    <div class="card">
+      <h2>🔐 Intégration WhatsApp</h2>
+      <p class="muted">Pour des raisons de sécurité, une app ne peut pas intercepter discrètement les messages de WhatsApp ou WhatsApp Business : ces permissions n'existent pas légalement et je ne les propose pas ici.</p>
+      <p class="muted">À la place, voici l'intégration <b>officielle</b> : l'API WhatsApp Business Cloud, avec le consentement explicite du compte professionnel.</p>
+      <div class="toggle-row">
+        <div><div class="perm-name">Réception de messages WhatsApp Business <span class="badge ok">officiel</span></div>
+        <div class="perm-desc">Via l'API Cloud, webhook autorisé par le compte pro.</div></div>
+        <div class="switch" data-perm></div>
+      </div>
+      <div class="toggle-row">
+        <div><div class="perm-name">Envoi de réponses automatiques <span class="badge ok">officiel</span></div>
+        <div class="perm-desc">Réponses envoyées via l'API, avec journal d'audit.</div></div>
+        <div class="switch" data-perm></div>
+      </div>
+      <div class="toggle-row">
+        <div><div class="perm-name">Lecture silencieuse de WhatsApp personnel <span class="badge no">refusé</span></div>
+        <div class="perm-desc">Non disponible : contournerait la vie privée des contacts.</div></div>
+        <div class="switch" style="opacity:.4; pointer-events:none;"></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Comment ça marche</h2>
+      <div class="steps">
+        <div class="step">L'entreprise connecte son numéro WhatsApp Business à l'API Cloud Meta.</div>
+        <div class="step">Un webhook officiel transmet les messages entrants à Moi.</div>
+        <div class="step">Moi affiche et répond, avec traçabilité complète.</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="page" id="page-ia">
+    <div class="card">
+      <h2>🧠 Assistant IA — suggestions de questions</h2>
+      <p class="muted">Voici des questions suggérées. Connecte une vraie API (Gemini, Claude) côté serveur pour les générer dynamiquement.</p>
+      <div id="ia-list"></div>
+      <button class="btn secondary" onclick="renderIaList()">🔄 Nouvelles suggestions</button>
+    </div>
+  </section>
+
+  <section class="page" id="page-bulle">
+    <div class="card">
+      <h2>💬 Bulle flottante IA</h2>
+      <div class="toggle-row">
+        <div><div class="perm-name">Activer la bulle flottante</div>
+        <div class="perm-desc">Affiche un bouton flottant sur toutes les pages.</div></div>
+        <div class="switch" id="bubbleToggle"></div>
+      </div>
+      <p class="muted">Clique sur la bulle en bas à droite pour ouvrir ou fermer la fenêtre IA flottante.</p>
+    </div>
+  </section>
+
+</main>
+<footer>Démo Moi · interface futuriste</footer>
+
+<button id="bubble">💬</button>
+<div id="floatWin">
+  <div class="fw-head"><b>🧠 Assistant IA</b><button class="fw-close" id="fwClose">✕</button></div>
+  <div class="fw-body" id="fwBody"></div>
+</div>
+
+<script>
+const pages=[["accueil","Accueil"],["convention","Convention"],["perms","Intégrations"],["ia","IA"],["bulle","Bulle"]];
+const navEl=document.getElementById('nav');
+pages.forEach(([id,label])=>{
+  const b=document.createElement('button');
+  b.textContent=label; b.onclick=()=>goTo(id);
+  b.id='nav-'+id;
+  navEl.appendChild(b);
+});
+function goTo(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  document.getElementById('nav-'+id).classList.add('active');
+  location.hash=id;
+}
+window.addEventListener('hashchange',()=>{
+  const h=location.hash.replace('#','')||'accueil';
+  if(document.getElementById('page-'+h)) goTo(h);
+});
+goTo(location.hash.replace('#','')||'accueil');
+
+// Questions suggérées (pool local)
+const QUESTIONS=[
+  "Quel est le sujet le plus urgent aujourd'hui ?",
+  "Veux-tu un résumé de tes messages récents ?",
+  "Souhaites-tu planifier ta journée ?",
+  "As-tu besoin d'aide pour répondre à un client ?",
+  "Veux-tu relire un message avant de l'envoyer ?",
+  "Dois-je te rappeler une tâche en attente ?",
+  "Veux-tu une suggestion de réponse rapide ?",
+  "Souhaites-tu analyser une conversation ?"
+];
+function pick3(){
+  const copy=[...QUESTIONS];
+  const out=[];
+  for(let i=0;i<3 && copy.length;i++){
+    out.push(copy.splice(Math.floor(Math.random()*copy.length),1)[0]);
+  }
+  return out;
+}
+function renderIaList(){
+  document.getElementById('ia-list').innerHTML=pick3().map(q=>`<div class="q-item">${q}</div>`).join('');
+}
+renderIaList();
+
+// Permissions toggles (visuel uniquement)
+document.querySelectorAll('[data-perm]').forEach(s=>{
+  s.innerHTML='<div class="dot"></div>';
+  s.onclick=()=>s.classList.toggle('on');
+});
+
+// Bulle flottante : état persistant par visiteur (localStorage)
+const bubbleBtn=document.getElementById('bubble');
+const floatWin=document.getElementById('floatWin');
+const bubbleToggle=document.getElementById('bubbleToggle');
+bubbleToggle.innerHTML='<div class="dot"></div>';
+
+let bubbleEnabled=true;
+try{
+  const saved=localStorage.getItem('moi_bubble_enabled');
+  if(saved!==null) bubbleEnabled=saved==='1';
+}catch(e){}
+function applyBubbleState(){
+  bubbleBtn.classList.toggle('hidden',!bubbleEnabled);
+  bubbleToggle.classList.toggle('on',bubbleEnabled);
+  if(!bubbleEnabled) floatWin.classList.remove('open');
+}
+applyBubbleState();
+
+bubbleToggle.onclick=()=>{
+  bubbleEnabled=!bubbleEnabled;
+  try{localStorage.setItem('moi_bubble_enabled',bubbleEnabled?'1':'0');}catch(e){}
+  applyBubbleState();
+};
+
+function renderFwQuestions(){
+  document.getElementById('fwBody').innerHTML=
+    pick3().map(q=>`<div class="fw-q">${q}</div>`).join('')+
+    `<div class="fw-actions">
+       <button class="btn secondary" id="fwShuffle">🔄 Changer</button>
+       <button class="btn" id="fwSend">Envoyer</button>
+     </div>`;
+  document.getElementById('fwShuffle').onclick=renderFwQuestions;
+}
+bubbleBtn.onclick=()=>{
+  floatWin.classList.toggle('open');
+  if(floatWin.classList.contains('open')) renderFwQuestions();
+};
+document.getElementById('fwClose').onclick=()=>floatWin.classList.remove('open');
+</script>
+</body>
+</html>
